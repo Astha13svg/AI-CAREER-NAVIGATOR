@@ -4,7 +4,7 @@
 // Offline roadmap caching, study notes persistence & network-resilient fallbacks
 // ════════════════════════════════════════════════════════════════════════════
 
-const CACHE_NAME = 'careernav-shell-v1.0';
+const CACHE_NAME = 'careernav-shell-v1.1';
 const DATA_CACHE_NAME = 'careernav-data-v1.0';
 
 // Core shell assets to pre-cache during installation

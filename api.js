@@ -37,7 +37,7 @@ const TokenManager = {
     remove: () => {
         localStorage.removeItem('jwt_token');
         localStorage.removeItem('user_data');
-        localStorage.clear();
+        localStorage.removeItem('user_id');
     },
     exists: () => {
         return !!localStorage.getItem('jwt_token');
@@ -2478,12 +2478,15 @@ function updateSidebarUser() {
 
 // ---- Logout Function ----
 function logout() {
-    localStorage.clear();
+    localStorage.removeItem('jwt_token');
+    localStorage.removeItem('user_data');
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('pending_assessment_email');
     const path = window.location.pathname;
     if (path.includes('/pages/')) {
-        window.location.href = '../index.html';
+        window.location.href = '../login.html';
     } else {
-        window.location.href = 'index.html';
+        window.location.href = 'login.html';
     }
 }
 
