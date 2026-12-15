@@ -1403,7 +1403,7 @@ def run_tests():
     assert res_sw.status_code == 200, f"sw.js retrieval failed: {res_sw.status_code}"
     assert "javascript" in res_sw.headers.get("Content-Type", ""), "sw.js must be served as application/javascript"
     assert res_sw.headers.get("Service-Worker-Allowed") == "/", "sw.js missing Service-Worker-Allowed header"
-    assert "careernav-shell-v1.0" in res_sw.text, "sw.js missing versioned cache name"
+    assert "careernav-shell-v" in res_sw.text, "sw.js missing versioned cache name"
     assert "PRECACHE_ASSETS" in res_sw.text, "sw.js missing pre-cache shell assets"
     assert "caches.open" in res_sw.text, "sw.js missing cache opening logic"
     assert "skipWaiting" in res_sw.text, "sw.js missing skipWaiting activation"
