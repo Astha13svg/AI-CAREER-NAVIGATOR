@@ -5735,13 +5735,13 @@ function downloadCurrentTrackSyllabus() {
 
     try {
 
-        const activeTrack = localStorage.getItem('active_career_track') || localStorage.getItem('careerTrack') || 'aiml';
+        const activeTrack = localStorage.getItem('selected_career') || localStorage.getItem('selected_career_name') || localStorage.getItem('active_career_track') || localStorage.getItem('careerTrack') || 'aiml';
 
         const lower = activeTrack.toLowerCase();
 
         if (lower.includes('ui') || lower.includes('ux') || lower.includes('design')) trackKey = 'uiux';
 
-        else if (lower.includes('web')) trackKey = 'webdev';
+        else if (lower.includes('web') || lower.includes('full') || lower.includes('swe') || lower.includes('software')) trackKey = 'webdev';
 
         else if (lower.includes('cloud') || lower.includes('devops')) trackKey = 'cloud';
 
