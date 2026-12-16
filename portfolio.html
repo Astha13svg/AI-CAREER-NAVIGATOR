@@ -286,7 +286,7 @@
             </span>
           </div>
 
-          <h1 id="heroStudentName" style="font-size:2rem; font-weight:800; margin:0 0 6px 0; letter-spacing:-0.5px;">Student</h1>
+          <h1 id="heroStudentName" style="font-size:2rem; font-weight:800; color:#ffffff; margin:0 0 6px 0; letter-spacing:-0.5px;">Student</h1>
           <p id="heroHeadline" style="font-size:1rem; color:#94a3b8; margin:0 0 12px 0; font-weight:500;">
             Aspiring Software Engineer &amp; ML Practitioner · B.Tech CSE @ Oriental Institute of Science &amp; Technology
           </p>
@@ -587,9 +587,9 @@
       let headlineText = prof.headline || `Aspiring ${trackDisplay || 'Software'} Engineer · B.Tech @ ${prof.college || 'OIST'}`;
       let bioText = prof.bio || `Computer Science student specializing in ${trackDisplay || 'software engineering'} with strong problem-solving skills.`;
       if (trackDisplay && chosenName) {
-        // Replace stale auto-generated AIML placeholder when user chose another track
-        headlineText = headlineText.replace(/Aspiring\s+AIML\s+Engineer/i, `Aspiring ${trackDisplay} Specialist`);
-        bioText = bioText.replace(/specializing in\s+AIML\b/i, `specializing in ${trackDisplay}`);
+        // Replace stale auto-generated AIML placeholders when user chose another track
+        headlineText = headlineText.replace(/Aspiring\s+(?:AIML|AI\s*\/\s*ML)\s+(?:Engineer|Specialist)/i, `Aspiring ${trackDisplay} Specialist`);
+        bioText = bioText.replace(/specializing in\s+(?:AIML|AI\/ML(?:\s+and\s+Web Engineering)?)\b/i, `specializing in ${trackDisplay}`);
       }
       document.getElementById('heroHeadline').textContent = headlineText;
       document.getElementById('heroBio').textContent = bioText;
@@ -633,11 +633,25 @@
       document.getElementById('statAtsScore').textContent = `${stats.atsScore !== undefined ? stats.atsScore : 0} / 100`;
 
       // 3. Certificates List
+      const chosenKey = (localStorage.getItem('selected_career') || '').toUpperCase().slice(0, 4);
+      const displayCerts = certs.map(c => {
+        if (isOwnPortfolio() && trackDisplay && c.certificateId === 'CN-2026-AIML-9B2E14' && chosenKey && chosenKey !== 'AIML') {
+          const updatedId = `CN-2026-${chosenKey}-9B2E14`;
+          return {
+            ...c,
+            certificateId: updatedId,
+            trackKey: localStorage.getItem('selected_career') || c.trackKey,
+            trackTitle: `${trackDisplay} Specialist`,
+            verificationUrl: `verify.html?certId=${updatedId}`
+          };
+        }
+        return c;
+      });
       const certContainer = document.getElementById('certificatesContainer');
-      if (certs.length === 0) {
+      if (displayCerts.length === 0) {
         certContainer.innerHTML = `<p style="color:#64748b; font-size:0.85rem;">No certificates claimed yet.</p>`;
       } else {
-        certContainer.innerHTML = certs.map(c => `
+        certContainer.innerHTML = displayCerts.map(c => `
           <div class="p-item-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
             <div style="display:flex; align-items:center; gap:16px;">
               <div style="width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg, #4F46E5, #06B6D4); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem;">
