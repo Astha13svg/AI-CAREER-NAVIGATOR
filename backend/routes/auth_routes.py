@@ -327,19 +327,26 @@ class GoogleLoginRequest(BaseModel):
     avatar_url: Optional[str] = None
 
 @router.get("/google/url")
-def get_google_auth_url():
+def get_google_auth_url(redirect_uri: Optional[str] = None):
     """
     Generates standard Google OAuth 2.0 consent screen redirect URL.
     """
     from config import settings
+    from urllib.parse import urlencode
     client_id = settings.GOOGLE_CLIENT_ID or "ai-career-navigator-google-client.apps.googleusercontent.com"
-    redirect_uri = settings.GOOGLE_REDIRECT_URI or "https://asthakhade13-svg.github.io/AI-CAREER-NAVIGATOR/login.html"
+    resolved_redirect = redirect_uri or settings.GOOGLE_REDIRECT_URI or "https://asthakhade13-svg.github.io/AI-CAREER-NAVIGATOR/login.html"
     scope = "openid email profile"
-    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?response_type=token&client_id={client_id}&redirect_uri={redirect_uri}&scope={scope}"
+    qs = urlencode({
+        "response_type": "token",
+        "client_id": client_id,
+        "redirect_uri": resolved_redirect,
+        "scope": scope
+    })
+    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{qs}"
     return {
         "success": True,
         "clientId": client_id,
-        "redirectUri": redirect_uri,
+        "redirectUri": resolved_redirect,
         "authUrl": auth_url
     }
 

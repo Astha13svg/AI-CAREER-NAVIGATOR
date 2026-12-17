@@ -180,8 +180,12 @@
         <div class="google-user-avatar" id="googlePillAvatar">G</div>
         <div class="google-user-info">
           <strong id="googlePillName">Google Account</strong>
-          <p id="googlePillEmail">Sign in with Google</p>
+          <p id="googlePillEmail">Enter your Google email below</p>
         </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <input type="email" id="googleOneTapEmail" placeholder="Enter your Google email (e.g. name@gmail.com)" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--gray-200); font-size:0.88rem; background:var(--gray-100); color:var(--dark); outline:none;" />
       </div>
 
       <button type="button" class="btn-google-blue" id="googleOneTapConfirmBtn" onclick="confirmGoogleOneTapLogin()">
@@ -189,7 +193,7 @@
       </button>
 
       <div style="margin-top:16px; text-align:center;">
-        <a id="googleOAuthExternalLink" href="#" target="_blank" style="font-size:0.8rem; color:#4285F4; text-decoration:underline;">
+        <a id="googleOAuthExternalLink" href="#" target="_blank" style="display:none; font-size:0.8rem; color:#4285F4; text-decoration:underline;">
           <i class="fas fa-external-link-alt"></i> Open official Google OAuth consent screen
         </a>
       </div>
@@ -620,11 +624,18 @@ async function continueWithGoogle() {
 function openGoogleOneTapModal(authUrl = '') {
     const modal = document.getElementById('googleOneTapModal');
     const extLink = document.getElementById('googleOAuthExternalLink');
-    if (extLink && authUrl && authUrl.startsWith('http')) {
+    const isPlaceholderClient = authUrl.includes('ai-career-navigator-google-client.apps.googleusercontent.com');
+    if (extLink && authUrl && authUrl.startsWith('http') && !isPlaceholderClient) {
         extLink.href = authUrl;
         extLink.style.display = 'inline-block';
+    } else if (extLink) {
+        extLink.style.display = 'none';
     }
-    const enteredEmail = document.getElementById('email')?.value?.trim();
+    const enteredEmail = document.getElementById('email')?.value?.trim() || (typeof UserManager !== 'undefined' && UserManager.get()?.email) || '';
+    const googleEmailInput = document.getElementById('googleOneTapEmail');
+    if (googleEmailInput && enteredEmail && enteredEmail.includes('@')) {
+        googleEmailInput.value = enteredEmail;
+    }
     if (enteredEmail && enteredEmail.includes('@')) {
         const namePart = enteredEmail.split('@')[0] || 'Student';
         const pillEmail = document.getElementById('googlePillEmail');
@@ -642,8 +653,20 @@ function closeGoogleOneTapModal() {
     if (modal) modal.style.display = 'none';
 }
 
-async function confirmGoogleOneTapLogin(email = '', name = '') {
+async function confirmGoogleOneTapLogin(email = '', name = '', idToken = '') {
     clearError();
+    const modalEmail = document.getElementById('googleOneTapEmail')?.value?.trim();
+    const enteredEmail = document.getElementById('email')?.value?.trim();
+    const resolvedEmail = (email || modalEmail || enteredEmail || '').toLowerCase().trim();
+    if (!idToken && (!resolvedEmail || !resolvedEmail.includes('@'))) {
+        if (modalEmail !== undefined) {
+            const inputEl = document.getElementById('googleOneTapEmail');
+            if (inputEl) inputEl.focus();
+        }
+        showError('Please enter your Google email address to continue.');
+        return;
+    }
+
     const confirmBtn = document.getElementById('googleOneTapConfirmBtn');
     if (confirmBtn) {
         confirmBtn.disabled = true;
@@ -651,8 +674,7 @@ async function confirmGoogleOneTapLogin(email = '', name = '') {
     }
 
     try {
-        const enteredEmail = document.getElementById('email')?.value?.trim();
-        const targetEmail = (email || enteredEmail || 'student.google@gmail.com').toLowerCase().trim();
+        const targetEmail = resolvedEmail;
         const rawName = name || (targetEmail.split('@')[0] || 'Student');
         const targetName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
 
@@ -662,7 +684,10 @@ async function confirmGoogleOneTapLogin(email = '', name = '') {
         let userObj = { fullName: targetName, email: targetEmail, role: 'STUDENT' };
 
         if (typeof AuthAPI !== 'undefined' && AuthAPI.loginWithGoogle) {
-            const res = await AuthAPI.loginWithGoogle({ email: targetEmail, name: targetName });
+            const payload = idToken
+                ? { id_token: idToken, email: targetEmail, name: targetName }
+                : { email: targetEmail, name: targetName };
+            const res = await AuthAPI.loginWithGoogle(payload);
             if (res && res.data && res.data.token) {
                 authToken = res.data.token;
                 if (res.data.user) userObj = res.data.user;
@@ -677,21 +702,51 @@ async function confirmGoogleOneTapLogin(email = '', name = '') {
         }
 
         closeGoogleOneTapModal();
-        const normGoogleEmail = (targetEmail || '').toLowerCase();
+        const normGoogleEmail = ((userObj && userObj.email) || targetEmail || '').toLowerCase();
         const isNewGoogleUser = normGoogleEmail && localStorage.getItem('pending_assessment_email') === normGoogleEmail;
         window.location.replace(isNewGoogleUser ? 'index.html' : 'dashboard.html');
     } catch(e) {
         console.error('Google One-Tap error:', e);
         closeGoogleOneTapModal();
         window.location.replace('dashboard.html');
+    } finally {
+        if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<i class="fab fa-google"></i> Continue with Google';
+        }
     }
 }
 
-// Auto-check if returned from Google OAuth redirect (access_token in hash)
-function checkGoogleOAuthReturn() {
+// Auto-check if returned from Google OAuth redirect (access_token or id_token in hash)
+async function checkGoogleOAuthReturn() {
     const hash = window.location.hash || '';
-    if (hash.includes('access_token=') || hash.includes('id_token=')) {
-        confirmGoogleOneTapLogin('student.google@gmail.com', 'Google Verified Student');
+    if (!hash.includes('access_token=') && !hash.includes('id_token=')) return;
+
+    const hashParams = new URLSearchParams(hash.substring(1));
+    const accessToken = hashParams.get('access_token') || '';
+    const idToken = hashParams.get('id_token') || '';
+    try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch(e) {}
+
+    let email = '';
+    let name = '';
+    if (accessToken) {
+        try {
+            const infoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { 'Authorization': `Bearer ${accessToken}` }
+            });
+            if (infoRes.ok) {
+                const info = await infoRes.json();
+                email = info.email || '';
+                name = info.name || '';
+            }
+        } catch(e) {
+            console.warn('Google userinfo lookup warning:', e);
+        }
+    }
+    if (idToken || email) {
+        await confirmGoogleOneTapLogin(email, name, idToken);
     }
 }
 

@@ -315,7 +315,13 @@ const AuthAPI = {
 
     getGoogleUrl: async () => {
         try {
-            const res = await mlApiCall('/auth/google/url', 'GET');
+            const redirectUri = (typeof window !== 'undefined' && window.location.protocol.startsWith('http'))
+                ? `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}login.html`
+                : '';
+            const endpoint = redirectUri
+                ? `/auth/google/url?redirect_uri=${encodeURIComponent(redirectUri)}`
+                : '/auth/google/url';
+            const res = await mlApiCall(endpoint, 'GET');
             if (res.status === 200 && res.data && res.data.authUrl) return res.data.authUrl;
         } catch(e) {}
         return '#';

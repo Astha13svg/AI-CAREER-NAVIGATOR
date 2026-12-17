@@ -402,25 +402,33 @@ function togglePassword() {
 
 // Google OAuth Social Registration / Login Handler
 async function continueWithGoogle() {
-    try {
-        let googleConfig = null;
-        if (typeof AuthAPI !== 'undefined' && AuthAPI.getGoogleUrl) {
-            googleConfig = await AuthAPI.getGoogleUrl();
-        }
+    const formEmail = document.getElementById('email')?.value?.trim() || '';
+    const formName = document.getElementById('fullName')?.value?.trim() || '';
+    const enteredEmail = (formEmail && formEmail.includes('@'))
+        ? formEmail
+        : (prompt('Enter your Google email address to create your account:') || '').trim();
 
-        const mockGoogleProfile = {
-            email: '',
-            name: ''
-        };
+    if (!enteredEmail || !enteredEmail.includes('@')) {
+        showError('Please enter a valid Google email address.');
+        return;
+    }
+
+    const email = enteredEmail.toLowerCase();
+    const rawName = formName || email.split('@')[0] || 'Student';
+    const fullName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+    try {
+        localStorage.setItem('pending_assessment_email', email);
+        localStorage.removeItem('assessment_completed_' + email);
         if (typeof AuthAPI !== 'undefined' && AuthAPI.loginWithGoogle) {
-            await AuthAPI.loginWithGoogle(mockGoogleProfile);
+            await AuthAPI.loginWithGoogle({ email, name: fullName });
         } else {
             TokenManager.save('jwt_google_' + Date.now());
-            UserManager.save({ fullName: '', email: '', role: 'STUDENT' });
+            UserManager.save({ fullName, email, role: 'STUDENT' });
         }
     } catch(err) {
         TokenManager.save('jwt_google_fallback');
-        UserManager.save({ fullName: '', email: '', role: 'STUDENT' });
+        UserManager.save({ fullName, email, role: 'STUDENT' });
     }
 
     window.location.replace('index.html');
