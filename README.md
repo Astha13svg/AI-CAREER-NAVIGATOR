@@ -6,8 +6,8 @@
 [![Grok API](https://img.shields.io/badge/Grok%20API-xAI%20LLM-000000?style=flat&logo=x&logoColor=white)](https://console.x.ai/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Pro-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
 [![SQLite](https://img.shields.io/badge/Database-SQLite%20%7C%20MongoDB-003B57?style=flat&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Tests Passing](https://img.shields.io/badge/Tests-50%2F50%20(100%25)-success?style=flat&logo=pytest&logoColor=white)](#-automated-testing-suite)
-[![Frontend](https://img.shields.io/badge/Frontend-GitHub%20Pages-222222?style=flat&logo=github&logoColor=white)](https://asthakhade13-svg.github.io/AI-CAREER-NAVIGATOR/)
+[![Tests Passing](https://img.shields.io/badge/Tests-52%2F52%20(100%25)-success?style=flat&logo=pytest&logoColor=white)](#-automated-testing-suite)
+[![Frontend](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://ai-career-navigator-pi.vercel.app)
 [![Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat&logo=render&logoColor=white)](https://ai-career-navigator-vzcm.onrender.com)
 
 > An enterprise-grade, AI-driven career guidance, skill acceleration, and cryptographic credentialing platform tailored for Computer Science undergraduates, engineering students, and first-generation tech professionals.
@@ -16,28 +16,30 @@
 
 ## 🔗 Live Application
 
-**🌐 [https://asthakhade13-svg.github.io/AI-CAREER-NAVIGATOR/](https://asthakhade13-svg.github.io/AI-CAREER-NAVIGATOR/)**
+- **🌐 Frontend (Vercel):** [https://ai-career-navigator-pi.vercel.app](https://ai-career-navigator-pi.vercel.app)
+- **⚙️ Backend API (Render):** [https://ai-career-navigator-vzcm.onrender.com](https://ai-career-navigator-vzcm.onrender.com)
+- **📦 Repository:** [https://github.com/Astha13svg/AI-CAREER-NAVIGATOR](https://github.com/Astha13svg/AI-CAREER-NAVIGATOR)
 
 ---
 
 ## 🗺️ User Journey Flow
 
 ```
-┌─────────────┐     ┌──────────────────────────────────┐
-│  login.html │────▶│  index.html?start=1               │
-│  register   │     │  🧠 ML Career Assessment           │
-└─────────────┘     │  (Random Forest · 19 Questions)   │
-                    └─────────────────┬────────────────-─┘
-                                      │  Results ready
-                          ┌───────────┴───────────┐
-                          ▼                       ▼
-               ⚡ quiz.html             📊 dashboard.html
-               Adaptive Test           Student Dashboard
-               (AI difficulty          (Roadmap, Progress,
-                calibration)            Certificates...)
+New User:
+┌───────────────┐     ┌────────────┐     ┌────────────────────────┐     ┌────────────────────────┐
+│ register.html │────▶│ login.html │────▶│ index.html             │────▶│ 🧠 ML Career Assessment│
+│ Create Account│     │ Sign In    │     │ "Your Journey" Landing │     │ (Random Forest)        │
+└───────────────┘     └────────────┘     └────────────────────────┘     └───────────┬────────────┘
+                                                                                    │ Results ready
+                                                                        ┌───────────┴───────────┐
+                                                                        ▼                       ▼
+Existing User:                                                     ⚡ quiz.html           📊 dashboard.html
+┌────────────┐                                                     Adaptive Test         Student Dashboard
+│ login.html │───────────────────────────────────────────────────▶ (AI calibration)      (Roadmap, Certs,
+└────────────┘                                                                            Portfolio...)
 ```
 
-> **Returning users** who already completed the ML assessment see a **Welcome Back modal** with the two choices — no need to redo the full questionnaire. A "Retake ML Assessment" link is available if they want to re-evaluate.
+> **Authentication & Onboarding:** Unauthenticated visitors on `index.html` are redirected to `login.html`. New users register first, sign in, view the **"Your Journey"** landing page, and take the ML assessment. Existing users sign in and go directly to `dashboard.html`.
 
 ---
 
