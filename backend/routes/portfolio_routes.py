@@ -93,7 +93,7 @@ def get_public_portfolio(student_id: str):
         avatar_url = ""
 
     headline = (custom_row["headline"] if custom_row and custom_row["headline"] else "") or f"Aspiring {track_key.upper()} Engineer · B.Tech CS @ {college.split('(')[0].strip()}"
-    github_url = (custom_row["github_url"] if custom_row and custom_row["github_url"] else "") or "https://github.com/asthakhade13-svg/AI-CAREER-NAVIGATOR"
+    github_url = (custom_row["github_url"] if custom_row and custom_row["github_url"] else "") or "https://github.com/Astha13svg/AI-CAREER-NAVIGATOR"
     linkedin_url = (custom_row["linkedin_url"] if custom_row and custom_row["linkedin_url"] else "") or "https://linkedin.com/in/asthakhade"
     contact_email = (custom_row["contact_email"] if custom_row and custom_row["contact_email"] else "") or email
 

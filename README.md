@@ -346,7 +346,7 @@ python test_all_features.py
 
 ### 2. Clone Repository
 ```bash
-git clone https://github.com/asthakhade13-svg/AI-CAREER-NAVIGATOR.git
+git clone https://github.com/Astha13svg/AI-CAREER-NAVIGATOR.git
 cd AI-CAREER-NAVIGATOR
 ```
 
