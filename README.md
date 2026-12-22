@@ -416,12 +416,13 @@ AI-CAREER-NAVIGATOR/
 ├── settings.html                # Security, 2FA, session revocation & preferences
 ├── api.js                       # Comprehensive client-side API SDK
 ├── style.css / dashboard.css    # Responsive styles with dark mode CSS variables
+├── vercel.json                  # Static frontend deployment config (Vercel -> frontend/)
 │
 ├── backend/
 │   ├── app.py                   # FastAPI application & route mounting
 │   ├── config.py                # Configuration settings & environment loader
 │   ├── database.py              # SQLite & MongoDB database interfaces
-│   ├── test_all_features.py     # 50/50 Comprehensive automated test suite
+│   ├── test_all_features.py     # 52/52 Comprehensive automated test suite
 │   ├── routes/                  # Modular FastAPI routers
 │   │   ├── auth_routes.py           # Authentication, 2FA, GDPR & sessions
 │   │   ├── basic_info_routes.py     # 19-Question assessment endpoints
